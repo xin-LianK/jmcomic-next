@@ -1,0 +1,24 @@
+name: JMComicNext
+options:
+  bundleIdPrefix: net.jmcomicnext
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.9
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  JMComicNext:
+    type: application
+    platform: iOS
+    sources:
+      - path: JMComicNext
+    resources:
+      - path: Resources
+    info:
+      path: JMComicNext/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.jmcomicnext.app
+        PRODUCT_NAME: JMcomic Next
