@@ -4,6 +4,8 @@
 
 JMcomic Next 是一个基于 Kotlin、Jetpack Compose 与 Material 3 构建的 Android 漫画客户端。项目由 `Dedicatus546/jm-mobile` 二次开源整理而来，当前仓库在原项目基础上继续维护移动端界面、阅读体验、本地缓存、下载管理、PDF 导出与 AI 对话等功能。
 
+本 fork 在原 Android 项目基础上进行二次开发，当前新增 `ios/` 原生 iOS 端作为独立客户端方向。iOS 端使用 SwiftUI 构建，优先移植首页推荐、搜索、漫画详情和阅读器主流程，并复用 Android 端的 API token、AES 解密和章节图片解析逻辑。
+
 感谢[LINUX DO社区](https://linux.do)中为我出主意的佬友们。以及对本项目提供大力支持的[RawChat团队](https://linux.do/u/RawChat)，没有各位的支持，这个项目不可能出现，由衷感谢各位！
 
 项目的主要目标是把传统 Android 漫画客户端改造成更贴近现代 Android 设计习惯的 Compose 应用：页面使用 Material You 风格，入口和阅读流程尽量简洁，网络请求、登录状态、本地设置与缓存数据通过较清晰的 Repository、Manager、Storage、ViewModel 分层组织。
@@ -43,6 +45,7 @@ JMcomic Next 是一个基于 Kotlin、Jetpack Compose 与 Material 3 构建的 A
 - AI 对话：提供本地会话管理和流式响应展示，支持可选的思考块展示逻辑。
 - 本地设置：支持 API 域名、图片分流、主题模式、阅读模式和预加载数量等配置。
 - 深色模式：通过 Material 3 主题适配浅色、深色和跟随系统模式。
+- iOS 端二开：提供 SwiftUI 原生应用骨架、霓虹控制台风格 UI、首页推荐、搜索、详情和阅读器主流程。
 
 ## 技术栈
 
@@ -60,6 +63,7 @@ JMcomic Next 是一个基于 Kotlin、Jetpack Compose 与 Material 3 构建的 A
 | 后台任务   | WorkManager                                          |
 | 日历组件   | Kizitonwose Calendar Compose                         |
 | 构建       | Gradle Kotlin DSL、KSP、Android Gradle Plugin        |
+| iOS 端     | Swift、SwiftUI、XcodeGen                             |
 
 ## 环境要求
 
@@ -70,6 +74,7 @@ JMcomic Next 是一个基于 Kotlin、Jetpack Compose 与 Material 3 构建的 A
   - `targetSdk 35`
   - `minSdk 23`
 - Gradle Wrapper 已包含在仓库中，建议直接使用项目内的 `gradlew`。
+- iOS 端需要 macOS、Xcode 15 或更新版本，以及 XcodeGen。
 
 项目当前使用阿里云 Maven 镜像源，配置位于 `settings.gradle.kts`。如果你处在其他网络环境，也可以把仓库源改回 `google()`、`mavenCentral()` 和 `gradlePluginPortal()`。
 
@@ -110,6 +115,27 @@ gradlew.bat :app:compileDebugKotlin --console=plain
 
 首次打开项目时，Android Studio 会自动生成 `local.properties`。该文件包含本机 Android SDK 路径，不应提交到仓库。
 
+### iOS 端开发
+
+iOS 端位于 `ios/` 目录，当前是基于 Android 客户端能力做的原生 SwiftUI 二开版本。
+
+在 macOS 上生成并打开 Xcode 工程：
+
+```bash
+cd ios
+brew install xcodegen
+xcodegen generate
+open JMComicNext.xcodeproj
+```
+
+当前 iOS 端已包含：
+
+- 首页推荐、搜索、漫画详情、阅读器主流程。
+- API token headers、AES 加密响应解密、章节图片 HTML 解析。
+- 可切换 API 域名与图片分流的设置页。
+
+Android 专属能力如 WorkManager 下载、Room 本地缓存、PDF 导出暂未移植到 iOS 端。
+
 ## 应用信息
 
 | 项                 | 当前值               |
@@ -141,6 +167,10 @@ gradlew.bat :app:compileDebugKotlin --console=plain
 ├── gradle/
 │   ├── libs.versions.toml            依赖与插件版本管理
 │   └── wrapper/                      Gradle Wrapper
+├── ios/                              iOS 原生 SwiftUI 二开客户端
+│   ├── project.yml                   XcodeGen 工程配置
+│   ├── JMComicNext/                  SwiftUI 源码、网络层、模型和页面
+│   └── Resources/                    iOS 端资源
 ├── readme-assets/                    README 截图资源
 ├── CHANGELOG                         变更记录
 ├── LICENSE                           GPL-3.0 许可证
