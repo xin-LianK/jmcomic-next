@@ -3,12 +3,14 @@ import SwiftUI
 struct ComicTile: View {
     let comic: ComicSummary
     let accent: Color
+    @EnvironmentObject private var api: JMAPIClient
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topTrailing) {
                 cover
-                    .frame(width: 164, height: 218)
+                    .aspectRatio(3 / 4, contentMode: .fill)
+                    .frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(
                         RoundedRectangle(cornerRadius: 8)
@@ -17,36 +19,37 @@ struct ComicTile: View {
                     .shadow(color: accent.opacity(0.24), radius: 16, x: 0, y: 10)
 
                 Text(String(format: "%06d", comic.id))
-                    .font(JMDesign.code(10, weight: .black))
-                    .tracking(1.2)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
+                    .font(JMDesign.code(9, weight: .black))
+                    .tracking(0.9)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
                     .background(accent)
                     .foregroundStyle(JMDesign.ink)
                     .clipShape(RoundedRectangle(cornerRadius: 4))
-                    .padding(8)
+                    .padding(7)
             }
 
             Text(comic.name)
-                .font(JMDesign.body(15, weight: .bold))
+                .font(JMDesign.body(13, weight: .bold))
                 .foregroundStyle(JMDesign.paper)
                 .lineLimit(2)
-                .frame(width: 164, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
 
             Text(comic.author)
-                .font(JMDesign.code(11, weight: .semibold))
+                .font(JMDesign.code(10, weight: .semibold))
                 .foregroundStyle(JMDesign.porcelain.opacity(0.56))
                 .lineLimit(1)
-                .frame(width: 164, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(10)
+        .padding(8)
+        .frame(maxWidth: .infinity)
         .background(JMDesign.panel.opacity(0.58))
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     @ViewBuilder
     private var cover: some View {
-        if let url = comic.imageURL {
+        if let url = comic.coverURL(imageHost: api.imageHost) {
             AsyncImage(url: url) { phase in
                 switch phase {
                 case .success(let image):
@@ -84,16 +87,23 @@ struct ComicTile: View {
                 .fill(JMDesign.ink)
             VStack(alignment: .leading, spacing: 8) {
                 Text("JM")
-                    .font(JMDesign.code(31, weight: .black))
+                    .font(JMDesign.code(25, weight: .black))
                 Text(comic.name)
-                    .font(JMDesign.body(13, weight: .bold))
-                    .lineLimit(5)
+                    .font(JMDesign.body(11, weight: .bold))
+                    .lineLimit(4)
             }
             .foregroundStyle(JMDesign.paper)
-            .padding(16)
+            .padding(13)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
+}
+
+enum ComicGridLayout {
+    static let columns = Array(
+        repeating: GridItem(.flexible(minimum: 82), spacing: 10),
+        count: 3
+    )
 }
 
 struct LoadingStrip: View {
@@ -172,4 +182,14 @@ struct FlowLayout: Layout {
             rowHeight = max(rowHeight, size.height)
         }
     }
+}
+
+#Preview("Comic Tile") {
+    ComicTile(
+        comic: ComicSummary(id: 123456, name: "预览漫画标题", author: "JM Comic"),
+        accent: JMDesign.teal
+    )
+    .environmentObject(JMAPIClient.shared)
+    .padding()
+    .background(JMDesign.ink)
 }

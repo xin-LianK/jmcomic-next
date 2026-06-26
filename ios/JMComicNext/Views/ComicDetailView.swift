@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ComicDetailView: View {
     let comicID: Int
+    @EnvironmentObject private var api: JMAPIClient
+    @EnvironmentObject private var library: LocalLibraryStore
     @StateObject private var viewModel = ComicDetailViewModel()
 
     var body: some View {
@@ -58,29 +60,56 @@ struct ComicDetailView: View {
 
             TagCloud(tags: comic.tags + comic.actors + comic.works)
 
-            NavigationLink {
-                ReaderView(comicID: comic.id, title: comic.name)
-            } label: {
-                HStack {
-                    Text("开始阅读")
-                        .font(JMDesign.body(17, weight: .bold))
-                    Spacer()
-                    Image(systemName: "play.fill")
-                }
-                .padding(16)
-                .background(
-                    LinearGradient(
-                        colors: [JMDesign.teal, JMDesign.olive],
-                        startPoint: .leading,
-                        endPoint: .trailing
+            VStack(spacing: 10) {
+                NavigationLink {
+                    ReaderView(
+                        comicID: comic.id,
+                        title: comic.name,
+                        chapters: comic.series,
+                        chapterIndex: library.progress(for: comic.id)?.chapterIndex ?? 0
                     )
-                )
-                .foregroundStyle(JMDesign.ink)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                } label: {
+                    HStack {
+                        Text(library.progress(for: comic.id) == nil ? "开始阅读" : "继续阅读")
+                            .font(JMDesign.body(17, weight: .bold))
+                        Spacer()
+                        Image(systemName: "play.fill")
+                    }
+                    .padding(16)
+                    .background(
+                        LinearGradient(
+                            colors: [JMDesign.teal, JMDesign.olive],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .foregroundStyle(JMDesign.ink)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+
+                HStack(spacing: 10) {
+                    Button {
+                        library.toggleFavorite(comic)
+                    } label: {
+                        Label(library.isFavorite(comic.id) ? "已收藏" : "收藏", systemImage: library.isFavorite(comic.id) ? "heart.fill" : "heart")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(JMDesign.vermilion)
+
+                    Button {
+                        library.startDownload(comic: comic, api: api)
+                    } label: {
+                        Label(library.downloadedComic(for: comic.id)?.status.title ?? "下载", systemImage: "arrow.down.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(JMDesign.cobalt)
+                }
             }
 
             if !comic.series.isEmpty {
-                ChapterList(chapters: comic.series)
+                ChapterList(chapters: comic.series, comic: comic)
             }
 
             if !comic.relatedComics.isEmpty {
@@ -139,14 +168,19 @@ private struct TagCloud: View {
     var body: some View {
         FlowLayout(spacing: 8) {
             ForEach(Array(Set(tags)).sorted(), id: \.self) { tag in
-                Text(tag)
-                    .font(JMDesign.code(12, weight: .bold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(JMDesign.rail)
-                    .foregroundStyle(JMDesign.porcelain)
-                    .overlay(Capsule().stroke(JMDesign.teal.opacity(0.35), lineWidth: 1))
-                    .clipShape(Capsule())
+                NavigationLink {
+                    SearchView(initialQuery: tag, pageTitle: tag)
+                } label: {
+                    Text(tag)
+                        .font(JMDesign.code(12, weight: .bold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(JMDesign.rail)
+                        .foregroundStyle(JMDesign.porcelain)
+                        .overlay(Capsule().stroke(JMDesign.teal.opacity(0.35), lineWidth: 1))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -154,22 +188,31 @@ private struct TagCloud: View {
 
 private struct ChapterList: View {
     let chapters: [ComicChapter]
+    let comic: ComicDetail
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("章节")
                 .font(JMDesign.display(24, weight: .bold))
                 .foregroundStyle(JMDesign.paper)
-            ForEach(chapters) { chapter in
-                HStack {
-                    Text(chapter.name)
-                        .font(JMDesign.body(15, weight: .semibold))
-                        .foregroundStyle(JMDesign.paper)
-                    Spacer()
-                    Text(chapter.sort ?? "")
-                        .font(JMDesign.code(12, weight: .bold))
-                        .foregroundStyle(JMDesign.amber)
+            ForEach(Array(chapters.enumerated()), id: \.element.id) { index, chapter in
+                NavigationLink {
+                    ReaderView(comicID: comic.id, title: comic.name, chapters: chapters, chapterIndex: index)
+                } label: {
+                    HStack {
+                        Text(chapter.directoryTitle(index: index, comicTitle: comic.name))
+                            .font(JMDesign.body(15, weight: .semibold))
+                            .foregroundStyle(JMDesign.paper)
+                        Spacer()
+                        if let sort = chapter.sort, !sort.isEmpty {
+                            Text(sort)
+                                .font(JMDesign.code(12, weight: .bold))
+                                .foregroundStyle(JMDesign.amber)
+                        }
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .padding(.vertical, 10)
                 .overlay(alignment: .bottom) {
                     Rectangle()

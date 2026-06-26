@@ -8,8 +8,8 @@ final class ComicDetailViewModel: ObservableObject {
 
     private let api: JMAPIClient
 
-    init(api: JMAPIClient = .shared) {
-        self.api = api
+    init(api: JMAPIClient? = nil) {
+        self.api = api ?? .shared
     }
 
     func load(id: Int) async {

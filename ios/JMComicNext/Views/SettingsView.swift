@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var api: JMAPIClient
+    @EnvironmentObject private var library: LocalLibraryStore
 
     var body: some View {
         NavigationStack {
@@ -41,6 +42,40 @@ struct SettingsView: View {
                             .tint(JMDesign.olive)
                         }
                         .jmPanel(tint: JMDesign.teal)
+
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("安全")
+                                .font(JMDesign.code(12, weight: .bold))
+                                .tracking(2)
+                                .foregroundStyle(JMDesign.vermilion)
+
+                            Toggle(isOn: Binding(
+                                get: { library.passcodeEnabled },
+                                set: { library.setPasscodeEnabled($0) }
+                            )) {
+                                Text("开屏密码")
+                                    .font(JMDesign.body(14, weight: .bold))
+                                    .foregroundStyle(JMDesign.paper)
+                            }
+                            .tint(JMDesign.vermilion)
+
+                            if library.passcodeEnabled {
+                                SecureField("密码", text: $library.passcode)
+                                    .font(JMDesign.body(15, weight: .semibold))
+                                    .textContentType(.password)
+                                    .keyboardType(.numberPad)
+                                    .padding(12)
+                                    .background(JMDesign.ink.opacity(0.72))
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .foregroundStyle(JMDesign.paper)
+                                    .tint(JMDesign.teal)
+
+                                Text("默认密码为 0000，建议开启后立即修改。")
+                                    .font(JMDesign.body(12, weight: .semibold))
+                                    .foregroundStyle(JMDesign.porcelain.opacity(0.62))
+                            }
+                        }
+                        .jmPanel(tint: JMDesign.vermilion)
 
                         VStack(alignment: .leading, spacing: 12) {
                             Text("版本")

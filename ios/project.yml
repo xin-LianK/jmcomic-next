@@ -14,11 +14,24 @@ targets:
     platform: iOS
     sources:
       - path: JMComicNext
-    resources:
-      - path: Resources
+      - path: Resources/LaunchScreen.storyboard
+        buildPhase: resources
+      - path: Resources/Logo.svg
+        buildPhase: resources
+      - path: Resources/Assets.xcassets
+        buildPhase: resources
     info:
       path: JMComicNext/Info.plist
+      properties:
+        UILaunchStoryboardName: LaunchScreen
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.jmcomicnext.app
         PRODUCT_NAME: JMcomic Next
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

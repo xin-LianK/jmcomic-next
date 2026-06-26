@@ -8,18 +8,23 @@ final class ReaderViewModel: ObservableObject {
 
     private let api: JMAPIClient
 
-    init(api: JMAPIClient = .shared) {
-        self.api = api
+    init(api: JMAPIClient? = nil) {
+        self.api = api ?? .shared
     }
 
-    func load(id: Int) async {
-        guard imageURLs.isEmpty else { return }
+    func load(id: Int, localURLs: [URL]? = nil, force: Bool = false) async {
+        guard force || imageURLs.isEmpty else { return }
         isLoading = true
         errorMessage = nil
+        imageURLs = []
         defer { isLoading = false }
 
         do {
-            imageURLs = try await api.chapterImageURLs(id: id)
+            if let localURLs, !localURLs.isEmpty {
+                imageURLs = localURLs
+            } else {
+                imageURLs = try await api.chapterImageURLs(id: id)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
